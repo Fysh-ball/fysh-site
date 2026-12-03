@@ -1,10 +1,10 @@
 {
-  "versionCode": 28,
-  "versionName": "1.4.19",
-  "notes": "Shared posts open inside the chat. The home feed loads again (no more Instagram 400s). The Posts tab no longer freezes. Chats keep refreshing even when the feed is refused.",
-  "sha256": "553ce066eb7f6b210b0a5b053fe39398ce48306093942012c5f185570f070268",
+  "versionCode": 29,
+  "versionName": "1.4.20",
+  "notes": "Stories open again. Refreshing the feed twice quickly no longer leaves it stuck on loading for a minute.",
+  "sha256": "db01050a08c21ba5d756fb78c3a935fa8a29ce2e6977bdb34358704d66158c78",
   "apk": [
     "https://fysh.site/otg/on-the-go.apk",
-    "https://github.com/Fysh-ball/on-the-go/releases/download/v1.4.19/on-the-go-1.4.19.apk"
+    "https://github.com/Fysh-ball/on-the-go/releases/download/v1.4.20/on-the-go-1.4.20.apk"
   ]
 }
