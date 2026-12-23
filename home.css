@@ -1,0 +1,54 @@
+/* the front page: the shark scene behind, Lumi's stream, then the tools */
+#sea { position: fixed; inset: 0; z-index: -1; }
+.front main, .front footer { max-width: 1080px; }
+.stream { display: grid; grid-template-columns: 290px 1fr; gap: 40px; align-items: center; margin: 0 0 72px; }
+.lumi { text-align: center; }
+.lumi img { display: block; width: 220px; height: auto; margin: 0 auto 14px; }
+.lumi h1 { font-size: 38px; margin: 0 auto 6px; }
+.lumi p { margin: 0; }
+/* black behind the bare words, so the shark and stars pass under them */
+.front nav a, .front nav button, .lumi h1, .lumi p, .watch p, .front footer { background: #000; box-shadow: 0 0 0 5px #000; }
+.lumi h1, .watch p { width: fit-content; }
+.player { position: relative; aspect-ratio: 16 / 9; background: #0b0b10; border: 1px solid #1c1c24; margin: 0 0 12px; }
+.player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.watch p { margin: 0 0 12px; }
+.chips { display: flex; flex-wrap: wrap; gap: 10px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 1px solid #45454f; border-radius: 999px;
+  background: #08080c; color: #d6d6de; font: 13px ui-monospace, monospace; text-decoration: none; cursor: pointer;
+}
+.chip:hover { border-color: var(--c, #fff); color: #fff; }
+.chipIcon { display: inline-flex; width: 15px; height: 15px; color: var(--c); }
+.chipIcon svg { width: 100%; height: 100%; fill: var(--c); }
+.panel { background: rgba(4, 4, 8, .94); border: 1px solid #1c1c24; border-radius: 14px; padding: 26px 30px; margin: 0 0 72px; }
+.panel h2 { font-size: 22px; margin: 0 0 4px; }
+.panel > p { margin: 0; }
+.whys { display: flex; flex-wrap: wrap; gap: 0 26px; }
+.tools { margin-top: 14px; }
+.tool { display: grid; grid-template-columns: 250px 1fr; gap: 0 24px; padding: 14px 0 8px; border-top: 1px solid #1c1c24; }
+.tool h3 { grid-row: span 2; margin: 0; font-size: 17px; }
+.tool h3 a { display: inline-flex; align-items: center; gap: 11px; min-height: 44px; color: #fff; text-decoration-color: var(--c); }
+.tool h3 a::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--c); }
+.tool p { margin: 0; padding-top: 10px; color: #e4e4ea; }
+.tool .whys { font-size: 14px; }
+#tips .chips { margin-top: 8px; }
+#coin { width: min(420px, calc(100vw - 32px)); padding: 24px; border: 1px solid #45454f; border-radius: 14px; background: #101016; color: #c4c4cc; }
+#coin::backdrop { background: rgba(0, 0, 0, .7); }
+#coin h2 { margin: 0 0 6px; color: var(--c); }
+#coin code {
+  display: block; margin: 0 0 14px; padding: 12px 14px; border: 1px solid #262630; border-radius: 8px; background: #08080c;
+  font: 12px/1.55 ui-monospace, monospace; word-break: break-all;
+}
+#coin canvas { display: block; width: 200px; height: 200px; margin: 0 auto 14px; border-radius: 8px; }
+#pauseSea { display: flex; margin: 0 auto; }
+@media (max-width: 860px) {
+  .stream { grid-template-columns: 1fr; gap: 18px; margin-bottom: 56px; }
+  .lumi { display: flex; align-items: center; gap: 18px; text-align: left; }
+  .lumi img { width: 104px; margin: 0; }
+  .lumi h1 { font-size: 30px; margin-left: 0; }
+  .panel { padding: 20px 18px; margin-bottom: 56px; }
+  .tool { grid-template-columns: 1fr; }
+  .tool h3 { grid-row: auto; }
+  .tool p { padding: 0 0 4px; }
+  .whys { gap: 0 20px; }
+}
