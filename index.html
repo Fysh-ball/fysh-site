@@ -3,58 +3,231 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lumi on Twitch</title>
-<meta name="description" content="Lumi streams with Fysh on Twitch: she reads chat, spins the wheel and plays games.">
+<title>Fysh: Lumi on Twitch, and free tools</title>
+<meta name="description" content="Lumi streams with Fysh on Twitch. Fysh also makes free, open-source tools: Event Horizon Web, Red Rocket, Warp Gate and Bunker.">
 <link rel="canonical" href="https://fysh.site/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://fysh.site/">
 <meta property="og:site_name" content="Fysh">
-<meta property="og:title" content="Lumi on Twitch">
-<meta property="og:description" content="Lumi streams with Fysh on Twitch.">
+<meta property="og:title" content="Fysh: Lumi on Twitch, and free tools">
+<meta property="og:description" content="Lumi streams with Fysh on Twitch. Fysh also makes free, open-source tools: Event Horizon Web, Red Rocket, Warp Gate and Bunker.">
 <meta property="og:image" content="https://fysh.site/fysh-og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/page.css">
-<style>
-  .hero { display: flex; gap: 20px; align-items: center; margin: 0 0 24px; }
-  .hero img { width: 140px; height: auto; flex: none; }
-  .hero h1 { font-size: 34px; }
-  .player { position: relative; aspect-ratio: 16 / 9; background: #0b0b10; border: 1px solid #1c1c24; margin: 0 0 24px; }
-  .player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-  .links { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
-  .links a { display: inline-block; padding: 8px 14px; border: 1px solid #2a2a36; text-decoration: none; font-family: ui-monospace, monospace; font-size: 14px; }
-  @media (max-width: 700px) { .hero img { width: 96px; } .hero h1 { font-size: 26px; } }
-</style>
+<link rel="stylesheet" href="/home.css">
 <meta name="google-adsense-account" content="ca-pub-7605167409778469">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://fysh.site/#org",
+      "name": "Fysh",
+      "url": "https://fysh.site/",
+      "logo": "https://fysh.site/fysh-og.png",
+      "description": "Fysh builds small, focused open-source tools.",
+      "sameAs": [
+        "https://github.com/Fysh-ball",
+        "https://ko-fi.com/fysh_yum"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://fysh.site/#site",
+      "url": "https://fysh.site/",
+      "name": "Fysh",
+      "publisher": {
+        "@id": "https://fysh.site/#org"
+      }
+    },
+    {
+      "@type": "ItemList",
+      "name": "Fysh tools",
+      "itemListOrder": "https://schema.org/ItemListUnordered",
+      "numberOfItems": 4,
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "item": {
+            "@type": "SoftwareApplication",
+            "name": "Event Horizon Web",
+            "url": "https://eventhorizon.fysh.site",
+            "applicationCategory": "BrowserApplication",
+            "operatingSystem": "Web browser",
+            "license": "https://www.gnu.org/licenses/agpl-3.0.html",
+            "isAccessibleForFree": true,
+            "description": "Live global map of earthquakes, storms, wildfires, conflicts and space weather, drawn from USGS, NOAA, NASA FIRMS and GDACS.",
+            "publisher": {
+              "@id": "https://fysh.site/#org"
+            }
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "item": {
+            "@type": "MobileApplication",
+            "name": "Red Rocket",
+            "url": "https://redrocket.fysh.site",
+            "applicationCategory": "UtilitiesApplication",
+            "operatingSystem": "Android",
+            "license": "https://www.gnu.org/licenses/agpl-3.0.html",
+            "isAccessibleForFree": true,
+            "description": "Watches for emergency alerts on your Android phone, and when one matches a scenario you set up, texts the people you picked and tracks who answers. No accounts, no servers.",
+            "publisher": {
+              "@id": "https://fysh.site/#org"
+            }
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "item": {
+            "@type": "SoftwareApplication",
+            "name": "Warp Gate",
+            "url": "https://warpgate.fysh.site",
+            "applicationCategory": "UtilitiesApplication",
+            "operatingSystem": "Web browser",
+            "license": "https://www.gnu.org/licenses/agpl-3.0.html",
+            "isAccessibleForFree": true,
+            "description": "A temporary end-to-end encrypted bridge between two browsers. Send files between your own devices without routing them through someone else's cloud.",
+            "publisher": {
+              "@id": "https://fysh.site/#org"
+            }
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "item": {
+            "@type": "MobileApplication",
+            "name": "Bunker",
+            "url": "https://github.com/Fysh-ball/Bunker",
+            "applicationCategory": "UtilitiesApplication",
+            "operatingSystem": "Android",
+            "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+            "isAccessibleForFree": true,
+            "description": "Work profile privacy for Android: untrusted apps sleep with the screen, and any of them can be cut off from the internet.",
+            "publisher": {
+              "@id": "https://fysh.site/#org"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script defer src="/explain.js"></script>
+<script defer src="/sea.js"></script>
+<script defer src="/qr.js"></script>
+<script defer src="/coin.js"></script>
 </head>
-<body>
+<body class="front">
+<canvas id="sea" aria-hidden="true"></canvas>
 <main>
-  <nav><a class="home" href="/">Fysh</a><a href="/tools/">Tools</a><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a></nav>
-  <div class="hero">
-    <img src="/lumi.png" alt="Lumi, a shark girl with white and orange hair, smiling, with a black cat sitting on her head" width="500" height="757">
-    <div>
-      <h1>Lumi</h1>
-      <p class="meta">I'm Lumi, and I stream with Fysh. I read chat, spin the wheel and play games with you.</p>
+  <nav><button type="button" class="home" id="eggFish">Fysh</button><a href="/#tools">Tools</a><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a></nav>
+  <div class="stream">
+    <div class="lumi">
+      <img src="/lumi.png" alt="Lumi, a shark girl with white and orange hair, smiling, with a black cat sitting on her head" width="500" height="757">
+      <div>
+        <h1>Lumi</h1>
+        <p>I read chat, spin the wheel and play games with you.</p>
+      </div>
+    </div>
+    <div class="watch">
+      <!-- Twitch refuses the player unless parent= is the page's host. -->
+      <div class="player">
+        <iframe src="https://player.twitch.tv/?channel=fysh_yum&amp;parent=fysh.site&amp;muted=true" title="Lumi's stream on Twitch" allowfullscreen></iframe>
+      </div>
+      <!-- ponytail: no schedule yet (user to give one); this line goes when it does. -->
+      <p>Follow on Twitch and you'll get a ping when we go live.</p>
+      <ul class="chips">
+        <li><a class="chip" href="https://www.twitch.tv/fysh_yum">Twitch</a></li>
+        <li><a class="chip" href="https://www.youtube.com/@fyshball">YouTube</a></li>
+        <li><a class="chip" href="https://lumishark.com">lumishark.com</a></li>
+        <li><a class="chip" href="https://github.com/Fysh-ball">GitHub</a></li>
+      </ul>
     </div>
   </div>
 
-  <!-- Twitch refuses the player unless parent= is the page's host. -->
-  <div class="player">
-    <iframe src="https://player.twitch.tv/?channel=fysh_yum&amp;parent=fysh.site&amp;muted=true" title="Lumi's stream on Twitch" allowfullscreen></iframe>
-  </div>
+  <section class="panel" id="tools">
+    <h2>Fysh tools</h2>
+    <p>An ocean of possibilities.</p>
+    <ul class="whys">
+      <li><button type="button" class="why" popovertarget="fysh-free">Free and open source</button><ul class="tip" id="fysh-free" popover><li>Read it, run it or fix it: the code is on <a href="https://github.com/Fysh-ball">GitHub</a>.</li><li>AGPL-3.0, except Bunker, which is GPL-3.0.</li></ul></li>
+      <li><button type="button" class="why" popovertarget="fysh-account">No accounts</button><ul class="tip" id="fysh-account" popover><li>Nothing here needs an account to use.</li></ul></li>
+      <li><button type="button" class="why" popovertarget="fysh-who">Made by one person</button><ul class="tip" id="fysh-who" popover><li>Each tool exists because I couldn't find one I trusted.</li><li>They run on hardware at home, not a big cloud.</li><li><a href="/about">More about Fysh</a></li></ul></li>
+    </ul>
+    <ul class="tools">
+      <li class="tool" style="--c:#22c55e">
+        <h3><a href="https://eventhorizon.fysh.site/">Event Horizon Web</a></h3>
+        <p>A live map of what's going wrong on the planet right now.</p>
+        <ul class="whys">
+          <li><button type="button" class="why" popovertarget="ehw-sources">Where the data comes from</button><ul class="tip" id="ehw-sources" popover><li>Earthquakes: USGS, EMSC, GeoNet</li><li>Weather: US National Weather Service, Environment Canada</li><li>Hurricanes: National Hurricane Center</li><li>Wildfires: NASA FIRMS satellites</li><li>Space weather: NOAA</li><li>Floods: GDACS</li><li>Armed conflict: UCDP, GDELT</li><li>Volcano reports and tsunami warnings too</li><li>Each source is checked every 1 to 60 minutes</li></ul></li>
+          <li><button type="button" class="why" popovertarget="ehw-alerts">Free alerts</button><ul class="tip" id="ehw-alerts" popover><li>Pick the countries and kinds of event you care about.</li><li>Set quiet hours. No sign-up.</li><li>For family abroad, travel, or life near a fault or coast.</li></ul></li>
+          <li><button type="button" class="why" popovertarget="ehw-pages">Pages to read</button><ul class="tip" id="ehw-pages" popover><li><a href="https://eventhorizon.fysh.site/faults/">Fault systems</a>: how each moves, and if it's busier than usual</li><li><a href="https://eventhorizon.fysh.site/countries/">Countries</a>: hazards, energy mix, threat reading</li><li><a href="https://eventhorizon.fysh.site/volcanoes/">Supervolcanoes</a>: current status of each</li><li><a href="https://eventhorizon.fysh.site/prepare/">Prepare</a>: official guidance for every hazard</li><li><a href="https://eventhorizon.fysh.site/predictions/">Predictions</a>: how often forecasts came true</li><li><a href="https://eventhorizon.fysh.site/docs/">Documentation</a>: what the numbers and levels mean</li></ul></li>
+        </ul>
+      </li>
+      <li class="tool" style="--c:#ef4444">
+        <h3><a href="https://redrocket.fysh.site/">Red Rocket</a></h3>
+        <p>An Android app that texts your people when a real alert hits your phone.</p>
+        <ul class="whys">
+          <li><button type="button" class="why" popovertarget="rr-how">How it works</button><ul class="tip" id="rr-how" popover><li>Write your messages now, while nothing's happening.</li><li>Each group gets its own: family, coworkers, anyone.</li><li>A matching alert sends them, even if you're not holding the phone.</li></ul></li>
+          <li><button type="button" class="why" popovertarget="rr-replies">Who's safe</button><ul class="tip" id="rr-replies" popover><li>People answer with one digit:</li><li>1: safe</li><li>2: safe, and wants updates</li><li>3: emergency</li><li>The dashboard shows who's answered and who hasn't.</li></ul></li>
+          <li><button type="button" class="why" popovertarget="rr-false">False alarms</button><ul class="tip" id="rr-false" popover><li>Eight checks run before anything is sent.</li><li>Test and drill broadcasts stop it dead.</li><li>A phrase like "this is a test" cancels a match.</li><li>It weighs the source: a government broadcast or a news app.</li></ul></li>
+          <li><button type="button" class="why" popovertarget="rr-cover">What it covers</button><ul class="tip" id="rr-cover" popover><li>14 disaster categories, built in.</li><li>Keywords in 22 languages, across 35 countries.</li><li>Everything runs on your phone: no accounts, no servers.</li></ul></li>
+        </ul>
+      </li>
+      <li class="tool" style="--c:#8b5cf6">
+        <h3><a href="https://warpgate.fysh.site/">Warp Gate</a></h3>
+        <p>Sends files straight between two browsers. Nothing is uploaded.</p>
+        <ul class="whys">
+          <li><button type="button" class="why" popovertarget="wg-how">How it works</button><ul class="tip" id="wg-how" popover><li>Open a gate to get a link and a QR code.</li><li>Open it on the other device and the two connect directly.</li><li>End to end encrypted. No account, no file size cap.</li></ul></li>
+          <li><button type="button" class="why" popovertarget="wg-server">What the server sees</button><ul class="tip" id="wg-server" popover><li>It introduces the two browsers, then gets out of the way.</li><li>The link's secret is made in your browser, never sent to it.</li><li>No third-party scripts where your data is handled.</li><li>Burn the gate: keys, messages and room are gone.</li></ul></li>
+          <li><button type="button" class="why" popovertarget="wg-use">Good for</button><ul class="tip" id="wg-use" popover><li>A file from your phone to your laptop</li><li>A big video for a friend</li><li>A password that shouldn't sit in a chat history</li></ul></li>
+        </ul>
+      </li>
+      <li class="tool" style="--c:#3b82f6">
+        <h3><a href="https://github.com/Fysh-ball/Bunker">Bunker</a></h3>
+        <p>Locks Android apps you don't trust in a space you control.</p>
+        <ul class="whys">
+          <li><button type="button" class="why" popovertarget="bk-sleep">Apps that sleep</button><ul class="tip" id="bk-sleep" popover><li>Apps inside sleep when the screen goes off.</li><li>They wake when you unlock.</li><li>Icons stay, greyed out, so your launcher keeps its layout.</li></ul></li>
+          <li><button type="button" class="why" popovertarget="bk-net">No internet</button><ul class="tip" id="bk-net" popover><li>Cut any app off while it stays installed.</li><li>The routing table enforces it, so the app can't undo it.</li></ul></li>
+          <li><button type="button" class="why" popovertarget="bk-what">What it is</button><ul class="tip" id="bk-what" popover><li>Android's work profile, turned into a privacy tool.</li><li>A fork of Shelter, GPL-3.0 like its parent.</li><li>No root, no Shizuku, no telemetry.</li></ul></li>
+        </ul>
+      </li>
+    </ul>
+  </section>
 
-  <h2>When</h2>
-  <!-- ponytail: no schedule yet (user to give one); this line goes when it does. -->
-  <p>Follow on Twitch and you'll get a ping when we go live.</p>
-
-  <h2>Find us</h2>
-  <ul class="links">
-    <li><a href="https://www.twitch.tv/fysh_yum">Twitch</a></li>
-    <li><a href="https://www.youtube.com/@fyshball">YouTube</a></li>
-    <li><a href="https://lumishark.com">lumishark.com</a></li>
-    <li><a href="https://ko-fi.com/fysh_yum">Ko-fi</a></li>
-    <li><a href="https://github.com/Fysh-ball">GitHub</a></li>
-    <li><a href="/tools/">Fysh tools</a></li>
-  </ul>
+  <section class="panel" id="tips">
+    <h2>Tip jar</h2>
+    <ul class="whys">
+      <li><button type="button" class="why" popovertarget="tip-what">What tips pay for</button><ul class="tip" id="tip-what" popover><li>Hardware, power and domains.</li><li>That keeps the tools free.</li></ul></li>
+    </ul>
+    <ul class="chips">
+      <li><a class="chip" href="https://ko-fi.com/fysh_yum" style="--c:#ff5e5b"><span class="chipIcon"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 5.5h9v3.2a3.6 3.6 0 0 1-3.6 3.6H6.1a3.6 3.6 0 0 1-3.6-3.6V5.5z" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M11.5 6.3h1a1.7 1.7 0 0 1 0 3.4h-1" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M2 12.8h10" stroke="currentColor" stroke-width="1.2"/></svg></span>Ko-fi</a></li>
+      <li><button type="button" class="chip" data-coin="xmr" style="--c:#f26822"><span class="chipIcon"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 4.2 4.5 10.8V4.9H3.2v7.9h1.9L8 7.4l2.9 5.4h1.9V4.9h-1.3v5.9L8 4.2z" fill="currentColor" stroke="none"/></svg></span>Monero</button></li>
+      <li><button type="button" class="chip" data-coin="btc" style="--c:#f7931a"><span class="chipIcon"><svg viewBox="0 0 16 16" aria-hidden="true"><text x="8" y="8" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="700" fill="currentColor">&#8383;</text></svg></span>Bitcoin</button></li>
+    </ul>
+  </section>
 </main>
+<dialog id="coin" aria-labelledby="coinName">
+  <h2 id="coinName"></h2>
+  <p>Transfers can't be reversed, so copy the address exactly.</p>
+  <code id="coinAddr"></code>
+  <canvas id="coinQr" hidden></canvas>
+  <div class="chips">
+    <button type="button" class="chip" id="coinCopy">Copy address</button>
+    <button type="button" class="chip" id="coinQrToggle">Show QR</button>
+    <form method="dialog"><button class="chip">Close</button></form>
+  </div>
+</dialog>
+<button type="button" class="chip" id="pauseSea" hidden></button>
 <footer>Fysh. Open source under the AGPL-3.0. <a href="/privacy">Privacy</a></footer>
 </body>
 </html>
