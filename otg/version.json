@@ -1,10 +1,9 @@
 {
-  "versionCode": 29,
-  "versionName": "1.4.20",
-  "notes": "Stories open again. Refreshing the feed twice quickly no longer leaves it stuck on loading for a minute.",
-  "sha256": "db01050a08c21ba5d756fb78c3a935fa8a29ce2e6977bdb34358704d66158c78",
+  "versionCode": 30,
+  "versionName": "2.0.0",
+  "notes": "Instagram's real page with a new skin, and more offline",
+  "sha256": "9c5849d0bc105a7504d33301b5be517abf29dfc307f0903431dd2e1a79bf4c79",
   "apk": [
-    "https://fysh.site/otg/on-the-go.apk",
-    "https://github.com/Fysh-ball/on-the-go/releases/download/v1.4.20/on-the-go-1.4.20.apk"
+    "https://fysh.site/otg/on-the-go.apk"
   ]
 }
