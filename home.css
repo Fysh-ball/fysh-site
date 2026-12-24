@@ -6,8 +6,11 @@
 .lumi img { display: block; width: 233px; height: auto; }
 .lumi h1 { font-size: 64px; margin: 0 0 8px; }
 .lumi p { max-width: 300px; margin: 0 0 20px; font-size: 17px; }
-/* black behind the bare words, so the shark and stars pass under them */
-.front nav a, .front nav button, .lumi h1, .lumi p, .follow p, .front footer { background: #000; box-shadow: 0 0 0 5px #000; }
+/* black behind the bare words, fading out over 44px, so the shark and stars dim away before they reach them */
+.front nav > *, .lumi h1, .lumi p, .follow p, .front footer { position: relative; }
+.front nav > ::before, .lumi h1::before, .lumi p::before, .follow p::before, .front footer::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 14px; background: #000; box-shadow: 0 0 22px 22px #000; pointer-events: none;
+}
 .lumi h1, .follow p { width: fit-content; }
 #watch { padding: 0 26px; white-space: nowrap; border-color: var(--c); color: #fff; font-size: 15px; font-weight: 700; }
 #watch:hover { background: var(--c); color: #000; }
@@ -28,6 +31,7 @@
 .panel h2 { font-size: 22px; margin: 0 0 4px; }
 .panel > p { margin: 0; }
 .whys { display: flex; flex-wrap: wrap; gap: 0 26px; }
+.whys > li { display: contents; }
 .tools { margin: 14px 0 8px; }
 .tool { display: grid; grid-template-columns: 250px 1fr; gap: 0 24px; padding: 14px 0 8px; border-top: 1px solid #1c1c24; }
 .tool h3 { grid-row: span 2; margin: 0; font-size: 17px; }
@@ -44,7 +48,6 @@
   font: 12px/1.55 ui-monospace, monospace; word-break: break-all;
 }
 #coin canvas { display: block; width: 200px; height: 200px; margin: 0 auto 14px; border-radius: 8px; }
-#pauseSea { display: flex; margin: 0 auto; }
 @media (max-width: 860px) {
   .stream { margin-bottom: 40px; }
   .lumi { gap: 18px; margin-bottom: 20px; }
@@ -59,6 +62,11 @@
   .tool h3 { grid-row: auto; }
   .tool p { padding: 0 0 4px; }
   .whys { gap: 0 20px; }
+}
+/* Fysh and Pause motion on the first line, the page links on the second */
+@media (max-width: 700px) {
+  .front nav::before { content: ""; order: 1; flex-basis: 100%; }
+  .front nav a { order: 2; }
 }
 @media (max-width: 360px) {
   .lumi { gap: 12px; }

@@ -37,18 +37,30 @@ footer { max-width: 720px; margin: 48px auto 0; padding-top: 18px; border-top: 1
   content: "?"; content: "?" / ""; display: inline-block; width: 14px; margin-left: 7px; border: 1px solid #85858f; border-radius: 50%;
   font: 10px/14px ui-monospace, monospace; text-align: center; vertical-align: 1px; color: #c4c4cc;
 }
-.why:hover, .why:has(+ :popover-open) { color: #fff; }
-.why:hover::after, .why:has(+ :popover-open)::after { background: #fff; border-color: #fff; color: #000; }
+.why:hover, .why:has(+ :popover-open), .why[aria-expanded="true"] { color: #fff; }
+.why:hover::after, .why:has(+ :popover-open)::after, .why[aria-expanded="true"]::after { background: #fff; border-color: #fff; color: #000; }
 .tip {
   width: max-content; max-width: min(460px, calc(100vw - 24px)); padding: 10px 16px; overflow: auto; border: 1px solid #45454f; border-radius: 8px;
   background: #101016; color: #d6d6de; font-size: 14px; line-height: 1.5;
 }
 .tip.placed { position: absolute; inset: auto; margin: 0; }
+.tip:not([popover]) {
+  flex-basis: 100%; width: auto; max-width: none; margin: 2px 0 8px; padding: 0 0 0 12px; border-width: 0 0 0 2px; border-radius: 0; background: none; overflow: visible;
+}
+.why[aria-expanded="true"]::after { content: "\d7"; content: "\d7" / ""; }
 .tip li { padding: 4px 0; }
+.tip:not([popover]) li { padding: 2px 0; }
+.tip:not([popover]) li:has(a) { padding: 0; }
+.facts h3 { margin: 0; font: inherit; color: #fff; }
+.facts > li:has(> h3) { padding: 10px 0; }
+.answer li { padding: 2px 0; }
 .facts > li + li { border-top: 1px solid #1c1c24; }
 @media (max-width: 700px) {
   body { padding: 16px 16px 48px; font-size: 15px; }
   nav { margin-bottom: 16px; gap: 0 15px; }
   h1 { font-size: 23px; }
 }
-@media (pointer: coarse) { .tip a { display: inline-block; padding: 9px 0; } }
+@media (pointer: coarse) {
+  .tip a { display: inline-block; padding: 9px 0; }
+  .tip:not([popover]) a { padding: 7px 0; }
+}

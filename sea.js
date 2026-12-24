@@ -446,7 +446,7 @@ function loop(now) {
 var lumiSource = document.querySelector('.lumi source');
 function showLumi() { lumiSource.srcset = paused ? '/lumi-still.avif' : '/lumi-loop.avif'; }
 window.addEventListener('load', showLumi);
-function showPauseState() { pauseBtn.textContent = paused ? 'Let the shark swim' : 'Pause the shark'; }
+function showPauseState() { pauseBtn.textContent = paused ? 'Play motion' : 'Pause motion'; }
 
 window.addEventListener('resize', function () {
   /* a phone's address bar sliding away is not a new window size */
