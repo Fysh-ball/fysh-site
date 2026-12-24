@@ -1,5 +1,7 @@
 /* Explainers. Each .why button names its panel with popovertarget, so a tap or
-   Enter works without this file. This adds hover, keyboard focus and placement. */
+   Enter works without this file. This adds hover, keyboard focus and placement.
+   On a phone the panel opens in place and pushes the rest of the page down. */
+var inPlace = matchMedia('(max-width: 860px)');
 document.querySelectorAll('.why').forEach(function (btn) {
   var tip = document.getElementById(btn.getAttribute('popovertarget'));
   var timer = null, pinned = false, returningFocus = false;
@@ -15,7 +17,7 @@ document.querySelectorAll('.why').forEach(function (btn) {
   }
   function open() {
     clearTimeout(timer);
-    if (isOpen()) return;
+    if (inPlace.matches || isOpen()) return;
     tip.classList.add('placed');
     tip.showPopover();
     place();
@@ -27,8 +29,20 @@ document.querySelectorAll('.why').forEach(function (btn) {
     timer = setTimeout(close, 250);
   }
 
+  function showInPlace(on) { tip.hidden = !on; btn.setAttribute('aria-expanded', on); }
+  function setLayout() {
+    close();
+    tip.classList.remove('placed');
+    tip.removeAttribute('style');
+    if (inPlace.matches) { tip.removeAttribute('popover'); showInPlace(false); }
+    else { tip.setAttribute('popover', ''); tip.hidden = false; btn.removeAttribute('aria-expanded'); }
+  }
+  setLayout();
+  inPlace.addEventListener('change', setLayout);
+
   btn.addEventListener('click', function (e) {
     e.preventDefault();
+    if (inPlace.matches) { showInPlace(tip.hidden); return; }
     if (isOpen() && pinned) { close(); return; }
     open();
     pinned = true;
@@ -45,6 +59,11 @@ document.querySelectorAll('.why').forEach(function (btn) {
   tip.addEventListener('pointerenter', function () { clearTimeout(timer); });
   tip.addEventListener('pointerleave', closeSoon);
   [btn, tip].forEach(function (el) {
+    el.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape' || !inPlace.matches || tip.hidden) return;
+      showInPlace(false);
+      btn.focus();
+    });
     el.addEventListener('focusout', function (e) {
       var to = e.relatedTarget;
       if (to && to !== btn && !tip.contains(to)) close();
