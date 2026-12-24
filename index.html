@@ -140,13 +140,16 @@
       <div>
         <h1>Lumi</h1>
         <p>I read chat, spin the wheel and play games with you.</p>
+        <a class="chip" id="watch" href="https://www.twitch.tv/fysh_yum" style="--c:#a970ff">Watch on Twitch</a>
       </div>
     </div>
-    <div class="watch">
-      <!-- Twitch refuses the player unless parent= is the page's host. -->
-      <div class="player">
-        <iframe src="https://player.twitch.tv/?channel=fysh_yum&amp;parent=fysh.site&amp;muted=true" title="Lumi's stream on Twitch" allowfullscreen></iframe>
-      </div>
+    <ul class="jump" aria-label="Fysh tools">
+      <li><a class="chip" href="#rift" style="--c:#22c55e">Rift</a></li>
+      <li><a class="chip" href="#red-rocket" style="--c:#ef4444">Red Rocket</a></li>
+      <li><a class="chip" href="#warp-gate" style="--c:#8b5cf6">Warp Gate</a></li>
+      <li><a class="chip" href="#bunker" style="--c:#3b82f6">Bunker</a></li>
+    </ul>
+    <div class="follow">
       <!-- ponytail: no schedule yet (user to give one); this line goes when it does. -->
       <p>Follow on Twitch and you'll get a ping when we go live.</p>
       <ul class="chips">
@@ -161,13 +164,8 @@
   <section class="panel" id="tools">
     <h2>Fysh tools</h2>
     <p>An ocean of possibilities.</p>
-    <ul class="whys">
-      <li><button type="button" class="why" popovertarget="fysh-free">Free and open source</button><ul class="tip" id="fysh-free" popover><li>Read it, run it or fix it: the code is on <a href="https://github.com/Fysh-ball">GitHub</a>.</li><li>AGPL-3.0, except Bunker, which is GPL-3.0.</li></ul></li>
-      <li><button type="button" class="why" popovertarget="fysh-account">No accounts</button><ul class="tip" id="fysh-account" popover><li>Nothing here needs an account to use.</li></ul></li>
-      <li><button type="button" class="why" popovertarget="fysh-who">Made by one person</button><ul class="tip" id="fysh-who" popover><li>Each tool exists because I couldn't find one I trusted.</li><li>They run on hardware at home, not a big cloud.</li><li><a href="/about">More about Fysh</a></li></ul></li>
-    </ul>
     <ul class="tools">
-      <li class="tool" style="--c:#22c55e">
+      <li class="tool" id="rift" style="--c:#22c55e">
         <h3><a href="https://rift.news/">Rift</a></h3>
         <p>A live map of what's going wrong on the planet right now.</p>
         <ul class="whys">
@@ -176,7 +174,7 @@
           <li><button type="button" class="why" popovertarget="rift-pages">Pages to read</button><ul class="tip" id="rift-pages" popover><li><a href="https://rift.news/faults/">Fault systems</a>: how each moves, and if it's busier than usual</li><li><a href="https://rift.news/countries/">Countries</a>: hazards, energy mix, threat reading</li><li><a href="https://rift.news/volcanoes/">Supervolcanoes</a>: current status of each</li><li><a href="https://rift.news/prepare/">Prepare</a>: official guidance for every hazard</li><li><a href="https://rift.news/predictions/">Predictions</a>: how often forecasts came true</li><li><a href="https://rift.news/docs/">Documentation</a>: what the numbers and levels mean</li></ul></li>
         </ul>
       </li>
-      <li class="tool" style="--c:#ef4444">
+      <li class="tool" id="red-rocket" style="--c:#ef4444">
         <h3><a href="https://redrocket.fysh.site/">Red Rocket</a></h3>
         <p>An Android app that texts your people when a real alert hits your phone.</p>
         <ul class="whys">
@@ -186,7 +184,7 @@
           <li><button type="button" class="why" popovertarget="rr-cover">What it covers</button><ul class="tip" id="rr-cover" popover><li>14 disaster categories, built in.</li><li>Keywords in 22 languages, across 35 countries.</li><li>Everything runs on your phone: no accounts, no servers.</li></ul></li>
         </ul>
       </li>
-      <li class="tool" style="--c:#8b5cf6">
+      <li class="tool" id="warp-gate" style="--c:#8b5cf6">
         <h3><a href="https://warpgate.fysh.site/">Warp Gate</a></h3>
         <p>Sends files straight between two browsers. Nothing is uploaded.</p>
         <ul class="whys">
@@ -195,7 +193,7 @@
           <li><button type="button" class="why" popovertarget="wg-use">Good for</button><ul class="tip" id="wg-use" popover><li>A file from your phone to your laptop</li><li>A big video for a friend</li><li>A password that shouldn't sit in a chat history</li></ul></li>
         </ul>
       </li>
-      <li class="tool" style="--c:#3b82f6">
+      <li class="tool" id="bunker" style="--c:#3b82f6">
         <h3><a href="https://github.com/Fysh-ball/Bunker">Bunker</a></h3>
         <p>Locks Android apps you don't trust in a space you control.</p>
         <ul class="whys">
@@ -204,6 +202,11 @@
           <li><button type="button" class="why" popovertarget="bk-what">What it is</button><ul class="tip" id="bk-what" popover><li>Android's work profile, turned into a privacy tool.</li><li>A fork of Shelter, GPL-3.0 like its parent.</li><li>No root, no Shizuku, no telemetry.</li></ul></li>
         </ul>
       </li>
+    </ul>
+    <ul class="whys">
+      <li><button type="button" class="why" popovertarget="fysh-free">Free and open source</button><ul class="tip" id="fysh-free" popover><li>Read it, run it or fix it: the code is on <a href="https://github.com/Fysh-ball">GitHub</a>.</li><li>AGPL-3.0, except Bunker, which is GPL-3.0.</li></ul></li>
+      <li><button type="button" class="why" popovertarget="fysh-account">No accounts</button><ul class="tip" id="fysh-account" popover><li>Nothing here needs an account to use.</li></ul></li>
+      <li><button type="button" class="why" popovertarget="fysh-who">Made by one person</button><ul class="tip" id="fysh-who" popover><li>Each tool exists because I couldn't find one I trusted.</li><li>They run on hardware at home, not a big cloud.</li><li><a href="/about">More about Fysh</a></li></ul></li>
     </ul>
   </section>
 
@@ -232,5 +235,18 @@
 </dialog>
 <button type="button" class="chip" id="pauseSea" hidden></button>
 <footer>Fysh. Open source under the AGPL-3.0. <a href="/privacy">Privacy</a></footer>
+<script>
+/* Twitch is contacted only when a visitor presses Watch; the player takes the place of Lumi's picture */
+document.getElementById('watch').addEventListener('click', function (e) {
+  if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+  e.preventDefault();
+  var lumi = document.querySelector('.lumi'), player = document.createElement('iframe');
+  player.className = 'player'; player.title = "Lumi's stream on Twitch";
+  player.allow = 'autoplay; fullscreen'; player.allowFullscreen = true;
+  /* Twitch refuses the player unless parent= is the page's host */
+  player.src = 'https://player.twitch.tv/?channel=fysh_yum&parent=' + location.hostname;
+  lumi.before(player); lumi.hidden = true; player.focus();
+});
+</script>
 </body>
 </html>
