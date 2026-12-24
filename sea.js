@@ -410,6 +410,10 @@ function loop() {
   if (evenFrame) drawTideFrame();
   requestAnimationFrame(loop);
 }
+/* Lumi moves with the shark; her loop loads last, over a still of its first frame */
+var lumiSource = document.querySelector('.lumi source');
+function showLumi() { lumiSource.srcset = paused ? '/lumi-still.avif' : '/lumi-loop.avif'; }
+window.addEventListener('load', showLumi);
 function showPauseState() { pauseBtn.textContent = paused ? 'Let the shark swim' : 'Pause the shark'; }
 
 window.addEventListener('resize', function () {
@@ -425,7 +429,7 @@ window.addEventListener('click', function (e) {
   if (paused) drawTideFrame();
 });
 document.getElementById('eggFish').addEventListener('click', function () { spawnEggFish(); if (paused) drawTideFrame(); });
-pauseBtn.addEventListener('click', function () { paused = !paused; showPauseState(); loop(); });
+pauseBtn.addEventListener('click', function () { paused = !paused; showPauseState(); showLumi(); loop(); });
 pauseBtn.hidden = false;
 showPauseState();
 sizeSea();
