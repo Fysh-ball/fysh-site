@@ -14,24 +14,25 @@ function sizeSea() {
   crossPts = [];
   var n = Math.round((viewW * viewH) / 14000);
   for (var i = 0; i < n; i++) crossPts.push({ x: Math.random() * viewW, y: Math.random() * viewH, r: 3 + Math.random() * 4, ph: Math.random() * Math.PI * 2 });
-  if (!shark) shark = { x: viewW * 0.5, y: viewH * 0.8, angle: Math.random() * Math.PI * 2, wander: 0, wob: 0, speed: 1.7, target: null };
+  if (!shark) shark = newShark();
+  /* a window made smaller leaves the shark just out of sight, and it swims back in */
+  if (shark.x > viewW + BODY || shark.y > viewH + BODY) {
+    shark.x = Math.min(shark.x, viewW + BODY); shark.y = Math.min(shark.y, viewH + BODY); shark.trail = straightTrail(shark);
+  }
   updateHeroZone();
 }
-function angleDiff(a, b) { return ((a - b + Math.PI * 3) % (Math.PI * 2)) - Math.PI; }
 function spawnRipple(x, y, strength) { ripples.push({ x: x, y: y, t: 0, s: strength || 1 }); if (ripples.length > 8) ripples.shift(); }
 function spawnFood(x, y) { foods.push({ x: x, y: y, floatY: y, drift: (Math.random() - 0.5) * 0.5, seed: Math.random() * 10, age: 0, sinking: true }); if (foods.length > 6) foods.shift(); }
-function stepFoods() {
+function stepFoods(k) {
   for (var i = foods.length - 1; i >= 0; i--) {
-    var f = foods[i]; f.age++;
+    var f = foods[i]; f.age += k;
     if (f.sinking) {
-      var sinkT = Math.min(f.age, 30) / 30;
-      f.y += 1.6 * Math.sin(Math.PI * sinkT);
-      if (f.age % 14 === 0) spawnRipple(f.x, f.y, 0.16);
-      if (f.age >= 30) { f.sinking = false; f.floatY = f.y; }
+      f.y += 1.6 * Math.sin(Math.PI * Math.min(f.age, 30) / 30) * k;
+      if (f.age >= 30) { f.sinking = false; f.floatY = f.y - Math.sin(f.age * 0.05 + f.seed) * 2.2; }
     } else {
       f.y = f.floatY + Math.sin(f.age * 0.05 + f.seed) * 2.2;
     }
-    f.x += Math.sin(f.age * 0.05 + f.seed) * f.drift;
+    f.x += Math.sin(f.age * 0.05 + f.seed) * f.drift * k;
     if (f.y > viewH + 20 || f.age > 600) foods.splice(i, 1);
   }
 }
@@ -51,14 +52,14 @@ function drawFoods() {
   }
 }
 function spawnEggFish() {
-  eggFish.push({ x: -40, y: viewH * (0.15 + Math.random() * 0.6), v: 1.6 + Math.random() * 0.8, glyph: Math.random() > 0.5 ? '><((\'>' : '<\'))><' });
+  var right = Math.random() > 0.5, v = 1.6 + Math.random() * 0.8;
+  eggFish.push({ x: right ? -90 : viewW + 10, y: viewH * (0.15 + Math.random() * 0.6), v: right ? v : -v, glyph: right ? '><((\'>' : '<\'))><' });
 }
-function stepEggFish() {
+function stepEggFish(k) {
   for (var i = eggFish.length - 1; i >= 0; i--) {
     var f = eggFish[i];
-    f.x += f.v; f.y += Math.sin((tC + i * 10) * 0.03) * 0.4;
-    if (tC % 6 === 0) spawnRipple(f.x, f.y, 0.5);
-    if (f.x > viewW + 60) eggFish.splice(i, 1);
+    f.x += f.v * k; f.y += Math.sin((tC + i * 10) * 0.03) * 0.4 * k;
+    if (f.x > viewW + 100 || f.x < -100) eggFish.splice(i, 1);
   }
 }
 function drawEggFish() {
@@ -67,92 +68,121 @@ function drawEggFish() {
   eggFish.forEach(function (f) { ctxC.fillText(f.glyph, f.x, f.y); });
 }
 var HERO_ZONE = null;
-/* the part of the window the shark steers around: the bare text of the header */
+/* the part of the window the shark steers around: Lumi and the words beside her */
 function updateHeroZone() {
   var r = document.querySelector('.lumi').getBoundingClientRect(), pad = 10;
   HERO_ZONE = { cx: (r.left + r.right) / 2, cy: (r.top + r.bottom) / 2, rx: r.width / 2 + pad, ry: r.height / 2 + pad };
 }
-function heroAvoid() {
-  var wdx = shark.x - HERO_ZONE.cx, wdy = shark.y - HERO_ZONE.cy;
-  var ndist = Math.sqrt((wdx / HERO_ZONE.rx) * (wdx / HERO_ZONE.rx) + (wdy / HERO_ZONE.ry) * (wdy / HERO_ZONE.ry)) || 0.001;
-  var margin = 0.65;
-  if (!HERO_ZONE._avoid) HERO_ZONE._avoid = {};
-  var state = HERO_ZONE._avoid;
-  if (ndist >= 1 + margin) { state.sign = undefined; return null; }
-  var outward = Math.atan2(wdy, wdx);
-  if (state.sign === undefined) state.sign = angleDiff(outward, shark.angle) >= 0 ? -1 : 1;
-  var tangent = outward + state.sign * Math.PI / 2;
-  var depth = Math.max(0, (1 + margin - ndist) / margin);
-  var inside = Math.max(0, (1.08 - ndist) / 1.08);
-  var delta = angleDiff(tangent, shark.angle) * (1 - inside) + angleDiff(outward, shark.angle) * inside;
-  return { delta: delta, weight: Math.min(1, Math.max(depth, inside)) };
+/* The shark only ever moves forward along an arc no tighter than TIGHTEST, and its body lies on the path its head took.
+   Lengths are pixels, speeds are pixels per 1/30 s. */
+var SCALE = 3, BODY = 140, MOUTH = 45, TRAIL_GAP = 3, TIGHTEST = 1 / 95, CRUISE = 1.7, CHASE = 3.2;
+function newShark() {
+  var s = { x: viewW * 0.5, y: viewH * 0.8, angle: Math.random() * Math.PI * 2, curve: 0, aim: 0, wob: 0, speed: CRUISE, think: 0, goal: null };
+  s.trail = straightTrail(s);
+  return s;
 }
-function borderAvoid() {
-  var margin = 140;
-  var dLeft = shark.x, dRight = viewW - shark.x, dTop = shark.y, dBottom = viewH - shark.y;
-  var nx = 0, ny = 0, minD = margin;
-  if (dLeft < margin) { nx += (margin - dLeft); minD = Math.min(minD, dLeft); }
-  if (dRight < margin) { nx -= (margin - dRight); minD = Math.min(minD, dRight); }
-  if (dTop < margin) { ny += (margin - dTop); minD = Math.min(minD, dTop); }
-  if (dBottom < margin) { ny -= (margin - dBottom); minD = Math.min(minD, dBottom); }
-  if (nx === 0 && ny === 0) return null;
-  var inward = Math.atan2(ny, nx);
-  var depth = Math.max(0, (margin - minD) / margin);
-  return { delta: angleDiff(inward, shark.angle), weight: Math.min(1, depth * depth + depth * 0.6) };
+function straightTrail(s) {
+  var trail = [];
+  for (var d = 0; d <= BODY + 4 * TRAIL_GAP; d += TRAIL_GAP) trail.push({ x: s.x - Math.cos(s.angle) * d, y: s.y - Math.sin(s.angle) * d, angle: s.angle });
+  return trail;
 }
-function stepFish() {
-  shark.wob += 0.14;
-  var turnRate = 0.045, desiredAngle = shark.angle, targetSpeed = 1.7;
-  var sumDelta = 0, sumWeight = 0, maxWeight = 0;
-  var borderHit = borderAvoid();
-  if (borderHit) { sumDelta += borderHit.delta * borderHit.weight; sumWeight += borderHit.weight; maxWeight = Math.max(maxWeight, borderHit.weight); }
-  var avoidWeight = Math.min(1, maxWeight);
-  var avoidDelta = sumWeight > 0 ? sumDelta / sumWeight : 0;
-  var heroHit = heroAvoid();
-  var mouthX = shark.x + Math.cos(shark.angle) * 45, mouthY = shark.y + Math.sin(shark.angle) * 45;
-  if (foods.length) {
-    if (!shark.target || foods.indexOf(shark.target) === -1) {
-      var nearest = foods[0], best = Infinity;
-      for (var k = 0; k < foods.length; k++) {
-        var f = foods[k], fd = (f.x - shark.x) * (f.x - shark.x) + (f.y - shark.y) * (f.y - shark.y);
-        if (fd < best) { best = fd; nearest = f; }
-      }
-      shark.target = nearest;
-    }
-    var target = shark.target;
-    var td = (target.x - shark.x) * (target.x - shark.x) + (target.y - shark.y) * (target.y - shark.y);
-    var chaseDelta = angleDiff(Math.atan2(target.y - shark.y, target.x - shark.x), shark.angle);
-    /* blend chase toward avoid continuously so passing near an obstacle
-       curves the path instead of snapping between two exclusive modes,
-       which is what produced the juke/oscillation near a margin edge */
-    desiredAngle = shark.angle + avoidDelta * avoidWeight + chaseDelta * (1 - avoidWeight);
-    turnRate = Math.min(0.28, 0.05 + avoidWeight * 0.16 + (td < 3600 ? 0.11 : 0.02));
-    targetSpeed = 3.2;
-    var dmx = target.x - mouthX, dmy = target.y - mouthY;
-    if (dmx * dmx + dmy * dmy < 900) { foods.splice(foods.indexOf(target), 1); spawnRipple(target.x, target.y, 0.9); shark.target = null; }
-  } else if (avoidWeight > 0) {
-    if (heroHit) { sumDelta += heroHit.delta * heroHit.weight; sumWeight += heroHit.weight; maxWeight = Math.max(maxWeight, heroHit.weight); }
-    desiredAngle = shark.angle + sumDelta / sumWeight;
-    turnRate = 0.05 + maxWeight * 0.16;
-  } else if (heroHit) {
-    desiredAngle = shark.angle + heroHit.delta;
-    turnRate = 0.05 + heroHit.weight * 0.16;
-  } else {
-    shark.wander += (Math.random() - 0.5) * 0.006;
-    shark.wander = Math.max(-0.03, Math.min(0.03, shark.wander));
-    desiredAngle = shark.angle + shark.wander * 12;
-    turnRate = 0.02;
+/* where the spine is, and which way it points, this many pixels ahead of the shoulders (behind when negative) */
+function spineAt(ahead) {
+  if (ahead >= 0) {
+    var mid = shark.angle + shark.curve * ahead / 2;
+    return { x: shark.x + Math.cos(mid) * ahead, y: shark.y + Math.sin(mid) * ahead, angle: shark.angle + shark.curve * ahead };
   }
-  var turn = angleDiff(desiredAngle, shark.angle);
-  shark.angle += Math.max(-turnRate, Math.min(turnRate, turn));
-  shark.speed += (targetSpeed - shark.speed) * 0.06;
-  shark.x += Math.cos(shark.angle) * shark.speed;
-  shark.y += Math.sin(shark.angle) * shark.speed;
-  shark.x = Math.min(Math.max(shark.x, 55), viewW - 55);
-  shark.y = Math.min(Math.max(shark.y, 55), viewH - 55);
-  if (tC % 10 === 0) spawnRipple(shark.x - Math.cos(shark.angle) * 30, shark.y - Math.sin(shark.angle) * 30, 0.28);
+  var head = shark.trail[0], first = Math.hypot(shark.x - head.x, shark.y - head.y), a = shark, b = head, f = -ahead / (first || 1);
+  if (-ahead > first) {
+    var steps = (-ahead - first) / TRAIL_GAP, i = Math.min(Math.floor(steps), shark.trail.length - 2);
+    a = shark.trail[i]; b = shark.trail[i + 1]; f = steps - i;
+  }
+  return { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, angle: a.angle + (b.angle - a.angle) * f };
+}
+function pathCost(curve, to, hungry) {
+  var x = shark.x, y = shark.y, angle = shark.angle, bend = shark.curve, nearest = Infinity, STEP = 12, REACH = 28;
+  var margin = Math.min(75, viewW * 0.17, viewH * 0.17) * (hungry ? 0.5 : 1);
+  var cost = 20 * (Math.abs(curve - shark.aim) + Math.abs(curve)) / TIGHTEST;
+  for (var n = 0; n < REACH; n++) {
+    bend += (curve - bend) * 0.5; angle += bend * STEP;
+    x += Math.cos(angle) * STEP; y += Math.sin(angle) * STEP;
+    var soon = 1 - n / (REACH * 1.5);
+    var past = Math.max(0, margin - x, x - viewW + margin, margin - y, y - viewH + margin) / margin;
+    var hx = (x - HERO_ZONE.cx) / (HERO_ZONE.rx + 30), hy = (y - HERO_ZONE.cy) / (HERO_ZONE.ry + 30);
+    var under = Math.max(0, 1 - Math.sqrt(hx * hx + hy * hy));
+    cost += soon * (60 * past * past + 60 * past + (hungry ? 30 : 90) * under);
+    nearest = Math.min(nearest, Math.hypot(x + Math.cos(angle) * MOUTH - to.x, y + Math.sin(angle) * MOUTH - to.y));
+  }
+  return cost + nearest * (hungry ? 4 : 0.6);
+}
+/* food inside the tightest circle the shark can swim is out of reach until the shark has moved on */
+function reachable(f) {
+  for (var side = -1; side <= 1; side += 2) {
+    var cx = shark.x - Math.sin(shark.angle) * side / TIGHTEST, cy = shark.y + Math.cos(shark.angle) * side / TIGHTEST;
+    if (Math.hypot(f.x - cx, f.y - cy) < 1 / TIGHTEST - 10) return false;
+  }
+  return true;
+}
+function nearestFood() {
+  var best = null, bestD = Infinity;
+  foods.forEach(function (f) {
+    var d = Math.hypot(f.x - shark.x, f.y - shark.y);
+    if (d < bestD && reachable(f)) { best = f; bestD = d; }
+  });
+  return best;
+}
+/* somewhere to swim to when there is nothing to eat */
+function openWater() {
+  return { x: viewW * (0.12 + Math.random() * 0.76), y: viewH * (0.12 + Math.random() * 0.76), until: tC + 300 };
+}
+function chooseCurve() {
+  var food = nearestFood(), best = Infinity, pick = 0;
+  if (!shark.goal || tC > shark.goal.until || Math.hypot(shark.goal.x - shark.x, shark.goal.y - shark.y) < 90) shark.goal = openWater();
+  for (var i = -6; i <= 6; i++) {
+    var curve = TIGHTEST * i / 6, cost = pathCost(curve, food || shark.goal, !!food);
+    if (cost < best) { best = cost; pick = curve; }
+  }
+  shark.aim = pick;
+}
+function stepShark(k) {
+  shark.think -= k;
+  if (shark.think <= 0) { chooseCurve(); shark.think = 3; }
+  shark.curve += (shark.aim - shark.curve) * (1 - Math.exp(-0.1 * k));
+  shark.speed += ((foods.length ? CHASE : CRUISE) - shark.speed) * (1 - Math.exp(-0.06 * k));
+  var dist = shark.speed * k, mid = shark.angle + shark.curve * dist / 2;
+  shark.x += Math.cos(mid) * dist; shark.y += Math.sin(mid) * dist;
+  shark.angle += shark.curve * dist;
+  shark.wob += 0.14 * dist / CRUISE;
+  var last = shark.trail[0], gone = Math.hypot(shark.x - last.x, shark.y - last.y);
+  for (; gone >= TRAIL_GAP; gone -= TRAIL_GAP) {
+    var f = TRAIL_GAP / gone;
+    last = { x: last.x + (shark.x - last.x) * f, y: last.y + (shark.y - last.y) * f, angle: last.angle + (shark.angle - last.angle) * f };
+    shark.trail.unshift(last); shark.trail.pop();
+  }
+  var mouth = spineAt(MOUTH);
+  foods = foods.filter(function (f) {
+    if (Math.hypot(f.x - mouth.x, f.y - mouth.y) >= 30) return true;
+    spawnRipple(f.x, f.y, 0.9);
+    return false;
+  });
+}
+/* draws the shark's flat outline along its spine */
+function sharkPen(ctx) {
+  function at(x, y) {
+    var p = spineAt(x * SCALE), r = y * SCALE;
+    return [(p.x - Math.sin(p.angle) * r - shark.x) / SCALE, (p.y + Math.cos(p.angle) * r - shark.y) / SCALE, p.angle];
+  }
+  return {
+    moveTo: function (x, y) { var p = at(x, y); ctx.moveTo(p[0], p[1]); },
+    lineTo: function (x, y) { var p = at(x, y); ctx.lineTo(p[0], p[1]); },
+    quadraticCurveTo: function (ax, ay, x, y) { var a = at(ax, ay), p = at(x, y); ctx.quadraticCurveTo(a[0], a[1], p[0], p[1]); },
+    bezierCurveTo: function (ax, ay, bx, by, x, y) { var a = at(ax, ay), b = at(bx, by), p = at(x, y); ctx.bezierCurveTo(a[0], a[1], b[0], b[1], p[0], p[1]); },
+    arc: function (x, y, r, from, to) { var p = at(x, y); ctx.arc(p[0], p[1], r, from, to); },
+    ellipse: function (x, y, rx, ry, turn, from, to) { var p = at(x, y); ctx.ellipse(p[0], p[1], rx, ry, turn + p[2], from, to); }
+  };
 }
 function drawSharkRealistic(ctx, wobble) {
+  var pen = sharkPen(ctx);
   var N = 16;
   var PROF = [2.4, 3.9, 4.4, 4.4, 4.2, 3.9, 3.5, 3.1, 2.7, 2.3, 1.95, 1.65, 1.35, 1.05, 0.8, 0.55, 0.3];
   var TAU = 6.28318530718;
@@ -179,9 +209,9 @@ function drawSharkRealistic(ctx, wobble) {
   var exT = sx[N] + (dxT / lenT) * 6.2;
   var eyT = sy[N] + (dyT / lenT) * 6.2 + Math.sin(wobble - 5.9) * 0.9;
   ctx.beginPath();
-  ctx.moveTo(sx[N - 2], sy[N - 2] - 0.9);
-  ctx.quadraticCurveTo(sx[N] - 1.0, sy[N] - 1.7, exT, eyT);
-  ctx.quadraticCurveTo(sx[N], sy[N] + 1.3, sx[N - 2], sy[N - 2] + 0.9);
+  pen.moveTo(sx[N - 2], sy[N - 2] - 0.9);
+  pen.quadraticCurveTo(sx[N] - 1.0, sy[N] - 1.7, exT, eyT);
+  pen.quadraticCurveTo(sx[N], sy[N] + 1.3, sx[N - 2], sy[N - 2] + 0.9);
   ctx.closePath();
   ctx.fillStyle = 'rgba(255,255,255,0.18)';
   ctx.fill();
@@ -190,8 +220,8 @@ function drawSharkRealistic(ctx, wobble) {
   ctx.stroke();
   var vx = px(0.88), vy = sway(0.88);
   ctx.beginPath();
-  ctx.moveTo(vx + 1.0, vy);
-  ctx.quadraticCurveTo(vx - 0.9, vy + 2.4, vx - 2.3, vy + 0.7);
+  pen.moveTo(vx + 1.0, vy);
+  pen.quadraticCurveTo(vx - 0.9, vy + 2.4, vx - 2.3, vy + 0.7);
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
@@ -204,17 +234,17 @@ function drawSharkRealistic(ctx, wobble) {
   for (s = -1; s <= 1; s += 2) {
     var flap = Math.sin(wobble + s * 1.57) * 0.7;
     ctx.beginPath();
-    ctx.moveTo(11.8, byP + s * 2.6);
-    ctx.bezierCurveTo(11.6 + flap, byP + s * 7.6, 8.2 + flap, byP + s * 9.2, 6.2, byP + s * 7.2);
-    ctx.bezierCurveTo(5.3, byP + s * 5.6, 6.1, byP + s * 3.5, 7.6, byP + s * 3.1);
+    pen.moveTo(11.8, byP + s * 2.6);
+    pen.bezierCurveTo(11.6 + flap, byP + s * 7.6, 8.2 + flap, byP + s * 9.2, 6.2, byP + s * 7.2);
+    pen.bezierCurveTo(5.3, byP + s * 5.6, 6.1, byP + s * 3.5, 7.6, byP + s * 3.1);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
     var flap2 = Math.sin(wobble - s * 1.57) * 0.5;
     ctx.beginPath();
-    ctx.moveTo(4.7, byV + s * 2.2);
-    ctx.bezierCurveTo(4.5 + flap2, byV + s * 5.0, 2.4 + flap2, byV + s * 6.0, 1.3, byV + s * 4.6);
-    ctx.quadraticCurveTo(1.1, byV + s * 3.0, 2.4, byV + s * 2.1);
+    pen.moveTo(4.7, byV + s * 2.2);
+    pen.bezierCurveTo(4.5 + flap2, byV + s * 5.0, 2.4 + flap2, byV + s * 6.0, 1.3, byV + s * 4.6);
+    pen.quadraticCurveTo(1.1, byV + s * 3.0, 2.4, byV + s * 2.1);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
@@ -222,12 +252,12 @@ function drawSharkRealistic(ctx, wobble) {
 
   // body silhouette: wide flat head, blunt rounded snout, long whip tail
   ctx.beginPath();
-  ctx.moveTo(sx[1], sy[1] - PROF[1]);
-  for (i = 2; i <= N; i++) ctx.lineTo(sx[i], sy[i] - PROF[i]);
-  ctx.lineTo(sx[N], sy[N]);
-  for (i = N - 1; i >= 1; i--) ctx.lineTo(sx[i], sy[i] + PROF[i]);
-  ctx.quadraticCurveTo(16.6, noseY + 2.6, 16.9, noseY);
-  ctx.quadraticCurveTo(16.6, noseY - 2.6, sx[1], sy[1] - PROF[1]);
+  pen.moveTo(sx[1], sy[1] - PROF[1]);
+  for (i = 2; i <= N; i++) pen.lineTo(sx[i], sy[i] - PROF[i]);
+  pen.lineTo(sx[N], sy[N]);
+  for (i = N - 1; i >= 1; i--) pen.lineTo(sx[i], sy[i] + PROF[i]);
+  pen.quadraticCurveTo(16.6, noseY + 2.6, 16.9, noseY);
+  pen.quadraticCurveTo(16.6, noseY - 2.6, sx[1], sy[1] - PROF[1]);
   ctx.closePath();
   ctx.fillStyle = 'rgba(255,255,255,0.22)';
   ctx.fill();
@@ -237,8 +267,8 @@ function drawSharkRealistic(ctx, wobble) {
 
   // faint spine centerline
   ctx.beginPath();
-  ctx.moveTo(sx[0], sy[0]);
-  for (i = 1; i <= N; i++) ctx.lineTo(sx[i], sy[i]);
+  pen.moveTo(sx[0], sy[0]);
+  for (i = 1; i <= N; i++) pen.lineTo(sx[i], sy[i]);
   ctx.strokeStyle = 'rgba(255,255,255,0.2)';
   ctx.lineWidth = 0.4;
   ctx.stroke();
@@ -250,18 +280,18 @@ function drawSharkRealistic(ctx, wobble) {
   var d1x = px(0.44), d1y = sway(0.44);
   var lean1 = (sway(0.52) - sway(0.36)) * 0.55;
   ctx.beginPath();
-  ctx.moveTo(d1x + 1.5, d1y);
-  ctx.quadraticCurveTo(d1x - 0.5, d1y - 1.15, d1x - 2.3, d1y + lean1);
-  ctx.quadraticCurveTo(d1x - 0.5, d1y + 1.15, d1x + 1.5, d1y);
+  pen.moveTo(d1x + 1.5, d1y);
+  pen.quadraticCurveTo(d1x - 0.5, d1y - 1.15, d1x - 2.3, d1y + lean1);
+  pen.quadraticCurveTo(d1x - 0.5, d1y + 1.15, d1x + 1.5, d1y);
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
   var d2x = px(0.58), d2y = sway(0.58);
   var lean2 = (sway(0.66) - sway(0.50)) * 0.55;
   ctx.beginPath();
-  ctx.moveTo(d2x + 1.2, d2y);
-  ctx.quadraticCurveTo(d2x - 0.4, d2y - 0.95, d2x - 1.9, d2y + lean2);
-  ctx.quadraticCurveTo(d2x - 0.4, d2y + 0.95, d2x + 1.2, d2y);
+  pen.moveTo(d2x + 1.2, d2y);
+  pen.quadraticCurveTo(d2x - 0.4, d2y - 0.95, d2x - 1.9, d2y + lean2);
+  pen.quadraticCurveTo(d2x - 0.4, d2y + 0.95, d2x + 1.2, d2y);
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
@@ -272,8 +302,8 @@ function drawSharkRealistic(ctx, wobble) {
     for (i = 0; i < 4; i++) {
       var gx = 11.5 - i * 0.75;
       var gy = sway((15 - gx) / 38);
-      ctx.moveTo(gx, gy + s * 1.9);
-      ctx.lineTo(gx - 0.5, gy + s * 3.1);
+      pen.moveTo(gx, gy + s * 1.9);
+      pen.lineTo(gx - 0.5, gy + s * 3.1);
     }
   }
   ctx.strokeStyle = 'rgba(255,255,255,0.45)';
@@ -293,8 +323,8 @@ function drawSharkRealistic(ctx, wobble) {
     var dB = (spx - ox) * (spx - ox) + (spy - oyB) * (spy - oyB);
     if (dA < 7.5 || dB < 7.5) continue;
     var r = (0.3 + 0.38 * rnd(i * 3 + 3)) * (0.55 + 0.45 * (1 - st));
-    ctx.moveTo(spx + r, spy);
-    ctx.arc(spx, spy, r, 0, TAU);
+    pen.moveTo(spx + r, spy);
+    pen.arc(spx, spy, r, 0, TAU);
   }
   ctx.fillStyle = 'rgba(0,0,0,0.55)';
   ctx.fill();
@@ -303,14 +333,14 @@ function drawSharkRealistic(ctx, wobble) {
   for (s = -1; s <= 1; s += 2) {
     var oy = oBase + s * ow * 0.54;
     ctx.beginPath();
-    ctx.arc(ox, oy, 1.85, 0, TAU);
+    pen.arc(ox, oy, 1.85, 0, TAU);
     ctx.fillStyle = 'rgba(0,0,0,0.85)';
     ctx.fill();
     ctx.strokeStyle = 'rgba(255,255,255,0.95)';
     ctx.lineWidth = 0.55;
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(ox, oy, 2.5, 0, TAU);
+    pen.arc(ox, oy, 2.5, 0, TAU);
     ctx.strokeStyle = 'rgba(255,255,255,0.35)';
     ctx.lineWidth = 0.35;
     ctx.stroke();
@@ -319,16 +349,16 @@ function drawSharkRealistic(ctx, wobble) {
   // eyes + pupils + nasal barbels
   var eyY = sway(0.055);
   ctx.fillStyle = 'rgba(255,255,255,0.95)';
-  ctx.beginPath(); ctx.ellipse(12.9, eyY - 1.7, 0.55, 0.28, -0.3, 0, TAU); ctx.fill();
-  ctx.beginPath(); ctx.ellipse(12.9, eyY + 1.7, 0.55, 0.28, 0.3, 0, TAU); ctx.fill();
+  ctx.beginPath(); pen.ellipse(12.9, eyY - 1.7, 0.55, 0.28, -0.3, 0, TAU); ctx.fill();
+  ctx.beginPath(); pen.ellipse(12.9, eyY + 1.7, 0.55, 0.28, 0.3, 0, TAU); ctx.fill();
   ctx.fillStyle = 'rgba(0,0,0,0.85)';
-  ctx.beginPath(); ctx.ellipse(13.0, eyY - 1.7, 0.26, 0.14, -0.3, 0, TAU); ctx.fill();
-  ctx.beginPath(); ctx.ellipse(13.0, eyY + 1.7, 0.26, 0.14, 0.3, 0, TAU); ctx.fill();
+  ctx.beginPath(); pen.ellipse(13.0, eyY - 1.7, 0.26, 0.14, -0.3, 0, TAU); ctx.fill();
+  ctx.beginPath(); pen.ellipse(13.0, eyY + 1.7, 0.26, 0.14, 0.3, 0, TAU); ctx.fill();
   ctx.beginPath();
-  ctx.moveTo(15.2, noseY - 1.0);
-  ctx.quadraticCurveTo(16.3, noseY - 1.5, 16.9, noseY - 2.1);
-  ctx.moveTo(15.2, noseY + 1.0);
-  ctx.quadraticCurveTo(16.3, noseY + 1.5, 16.9, noseY + 2.1);
+  pen.moveTo(15.2, noseY - 1.0);
+  pen.quadraticCurveTo(16.3, noseY - 1.5, 16.9, noseY - 2.1);
+  pen.moveTo(15.2, noseY + 1.0);
+  pen.quadraticCurveTo(16.3, noseY + 1.5, 16.9, noseY + 2.1);
   ctx.strokeStyle = 'rgba(255,255,255,0.55)';
   ctx.lineWidth = 0.35;
   ctx.stroke();
@@ -336,8 +366,7 @@ function drawSharkRealistic(ctx, wobble) {
 function drawShark() {
   ctxC.save();
   ctxC.translate(shark.x, shark.y);
-  ctxC.rotate(shark.angle);
-  ctxC.scale(3, 3);
+  ctxC.scale(SCALE, SCALE);
   drawSharkRealistic(ctxC, shark.wob);
   ctxC.restore();
 }
@@ -392,23 +421,26 @@ function drawCrosshairs() {
     ctxC.stroke();
   });
 }
-function drawTideFrame() {
-  tC++;
+/* k is the time since the last frame, in 1/30 s, so every screen shows the same speed */
+function drawTideFrame(k) {
+  tC += k;
   ctxC.fillStyle = '#000'; ctxC.fillRect(0, 0, viewW, viewH);
   drawContours();
   drawCrosshairs();
-  stepFoods(); drawFoods();
-  stepFish(); drawShark();
-  stepEggFish(); drawEggFish();
-  for (var k = ripples.length - 1; k >= 0; k--) { ripples[k].t++; if (ripples[k].t > 90) ripples.splice(k, 1); }
+  stepFoods(k); drawFoods();
+  stepShark(k); drawShark();
+  stepEggFish(k); drawEggFish();
+  for (var i = ripples.length - 1; i >= 0; i--) { ripples[i].t += k; if (ripples[i].t > 90) ripples.splice(i, 1); }
 }
 
-var evenFrame = false;
-function loop() {
+var lastFrame = 0;
+function loop(now) {
   if (paused) return;
-  evenFrame = !evenFrame;
-  if (evenFrame) drawTideFrame();
   requestAnimationFrame(loop);
+  var ms = now - lastFrame;
+  if (ms < 10) return;
+  lastFrame = now;
+  drawTideFrame(Math.min(ms, 50) * 30 / 1000);
 }
 /* Lumi moves with the shark; her loop loads last, over a still of its first frame */
 var lumiSource = document.querySelector('.lumi source');
@@ -420,19 +452,19 @@ window.addEventListener('resize', function () {
   /* a phone's address bar sliding away is not a new window size */
   if (window.innerWidth === viewW && Math.abs(window.innerHeight - viewH) < 120) return;
   sizeSea();
-  if (paused) drawTideFrame();
+  if (paused) drawTideFrame(1);
 });
 window.addEventListener('scroll', updateHeroZone, { passive: true });
 window.addEventListener('click', function (e) {
   if (e.target.closest('a, button, dialog, [popover], .panel, .player')) return;
   spawnFood(e.clientX, e.clientY); spawnRipple(e.clientX, e.clientY, 1.4);
-  if (paused) drawTideFrame();
+  if (paused) drawTideFrame(1);
 });
-document.getElementById('eggFish').addEventListener('click', function () { spawnEggFish(); if (paused) drawTideFrame(); });
-pauseBtn.addEventListener('click', function () { paused = !paused; showPauseState(); showLumi(); loop(); });
+document.getElementById('eggFish').addEventListener('click', function () { spawnEggFish(); if (paused) drawTideFrame(1); });
+pauseBtn.addEventListener('click', function () { paused = !paused; showPauseState(); showLumi(); requestAnimationFrame(loop); });
 pauseBtn.hidden = false;
 showPauseState();
 sizeSea();
-drawTideFrame();
-loop();
+drawTideFrame(1);
+requestAnimationFrame(loop);
 })();
