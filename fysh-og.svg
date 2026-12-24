@@ -17,16 +17,16 @@
       <text x="186" y="403" fill="#2dd4bf" text-anchor="middle">Grab</text>
     </g>
     <g>
-      <rect x="312" y="360" width="332" height="66" rx="33" fill="#1c1c26" stroke="#f5a524" stroke-width="2"/>
-      <text x="478" y="403" fill="#f5a524" text-anchor="middle">Event Horizon Web</text>
+      <rect x="312" y="360" width="140" height="66" rx="33" fill="#1c1c26" stroke="#f5a524" stroke-width="2"/>
+      <text x="382" y="403" fill="#f5a524" text-anchor="middle">Rift</text>
     </g>
     <g>
-      <rect x="664" y="360" width="248" height="66" rx="33" fill="#1c1c26" stroke="#ef4444" stroke-width="2"/>
-      <text x="788" y="403" fill="#ef4444" text-anchor="middle">Red Rocket</text>
+      <rect x="472" y="360" width="248" height="66" rx="33" fill="#1c1c26" stroke="#ef4444" stroke-width="2"/>
+      <text x="596" y="403" fill="#ef4444" text-anchor="middle">Red Rocket</text>
     </g>
     <g>
-      <rect x="932" y="360" width="188" height="66" rx="33" fill="#1c1c26" stroke="#8b5cf6" stroke-width="2"/>
-      <text x="1026" y="403" fill="#8b5cf6" text-anchor="middle">Warp Gate</text>
+      <rect x="740" y="360" width="188" height="66" rx="33" fill="#1c1c26" stroke="#8b5cf6" stroke-width="2"/>
+      <text x="834" y="403" fill="#8b5cf6" text-anchor="middle">Warp Gate</text>
     </g>
   </g>
   <text x="80" y="520" font-family="DejaVu Sans" font-size="34" fill="#d6d6de">Small, focused tools. Free to use, nothing to sign up for.</text>
