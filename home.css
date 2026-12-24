@@ -64,7 +64,7 @@
   .whys { gap: 0 20px; }
 }
 /* Fysh and Pause motion on the first line, the page links on the second */
-@media (max-width: 700px) {
+@media (max-width: 700px) and (scripting: enabled) {
   .front nav::before { content: ""; order: 1; flex-basis: 100%; }
   .front nav a { order: 2; }
 }

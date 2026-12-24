@@ -1,7 +1,7 @@
 /* Explainers. Each .why button names its panel with popovertarget, so a tap or
    Enter works without this file. This adds hover, keyboard focus and placement.
-   On a phone the panel opens in place and pushes the rest of the page down. */
-var inPlace = matchMedia('(max-width: 860px)');
+   On a phone or a small touch screen the panel opens in place and pushes the rest of the page down. */
+var inPlace = matchMedia('(max-width: 700px), (max-width: 860px) and (hover: none)');
 document.querySelectorAll('.why').forEach(function (btn) {
   var tip = document.getElementById(btn.getAttribute('popovertarget'));
   var timer = null, pinned = false, returningFocus = false;

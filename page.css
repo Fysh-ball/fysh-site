@@ -61,6 +61,6 @@ footer { max-width: 720px; margin: 48px auto 0; padding-top: 18px; border-top: 1
   h1 { font-size: 23px; }
 }
 @media (pointer: coarse) {
-  .tip a { display: inline-block; padding: 9px 0; }
+  .tip a, .answer a { display: inline-block; padding: 9px 0; }
   .tip:not([popover]) a { padding: 7px 0; }
 }
