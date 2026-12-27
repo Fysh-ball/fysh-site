@@ -1,5 +1,5 @@
 (function () {
-var canvasC = document.getElementById('sea'), ctxC = canvasC.getContext('2d');
+var canvasC = document.getElementById('sea'), ctxC = canvasC.getContext('2d', { alpha: false });
 var pauseBtn = document.getElementById('pauseSea');
 var paused = matchMedia('(prefers-reduced-motion: reduce)').matches;
 var gridC = 24, ripples = [], tC = 0, crossPts = [];
@@ -406,19 +406,22 @@ function drawContours() {
     }
   }
 }
+/* stars of about the same brightness are drawn in one stroke */
+var STAR_SHADES = 10;
 function drawCrosshairs() {
-  ctxC.lineWidth = 1;
+  var shades = [];
+  for (var i = 0; i < STAR_SHADES; i++) shades.push(new Path2D());
   crossPts.forEach(function (p) {
-    if (HERO_ZONE) {
-      var edx = (p.x - HERO_ZONE.cx) / HERO_ZONE.rx, edy = (p.y - HERO_ZONE.cy) / HERO_ZONE.ry;
-      if (edx * edx + edy * edy < 1) return;
-    }
-    var tw = 0.55 + 0.45 * Math.sin(tC * 0.045 + p.ph);
-    ctxC.strokeStyle = 'rgba(255,255,255,' + (0.35 + 0.6 * tw) + ')';
-    ctxC.beginPath();
-    ctxC.moveTo(p.x - p.r, p.y); ctxC.lineTo(p.x + p.r, p.y);
-    ctxC.moveTo(p.x, p.y - p.r); ctxC.lineTo(p.x, p.y + p.r);
-    ctxC.stroke();
+    var edx = (p.x - HERO_ZONE.cx) / HERO_ZONE.rx, edy = (p.y - HERO_ZONE.cy) / HERO_ZONE.ry;
+    if (edx * edx + edy * edy < 1) return;
+    var path = shades[Math.round((0.5 + 0.5 * Math.sin(tC * 0.045 + p.ph)) * (STAR_SHADES - 1))];
+    path.moveTo(p.x - p.r, p.y); path.lineTo(p.x + p.r, p.y);
+    path.moveTo(p.x, p.y - p.r); path.lineTo(p.x, p.y + p.r);
+  });
+  ctxC.lineWidth = 1;
+  shades.forEach(function (path, i) {
+    ctxC.strokeStyle = 'rgba(255,255,255,' + (0.41 + 0.54 * i / (STAR_SHADES - 1)) + ')';
+    ctxC.stroke(path);
   });
 }
 /* k is the time since the last frame, in 1/30 s, so every screen shows the same speed */
@@ -433,19 +436,36 @@ function drawTideFrame(k) {
   for (var i = ripples.length - 1; i >= 0; i--) { ripples[i].t += k; if (ripples[i].t > 90) ripples.splice(i, 1); }
 }
 
+/* the blur in the glass is the dearest thing on the page; a machine that stays under 50 pictures a second for a second goes without it */
+var framesTimed = 0, msTimed = 0;
+function watchSpeed(ms) {
+  framesTimed++; msTimed += Math.min(ms, 100);
+  if (framesTimed < 50) return;
+  if (msTimed / framesTimed > 20) document.body.classList.add('plainGlass');
+  framesTimed = 0; msTimed = 0;
+}
 var lastFrame = 0;
 function loop(now) {
   if (paused) return;
   requestAnimationFrame(loop);
   var ms = now - lastFrame;
-  if (ms < 10) return;
+  /* about 60 pictures a second on a fast screen, 72 on a 144 Hz one */
+  if (ms < 13) return;
   lastFrame = now;
+  if (document.readyState === 'complete') watchSpeed(ms);
   drawTideFrame(Math.min(ms, 50) * 30 / 1000);
 }
-/* Lumi moves with the shark; her loop loads last, over a still of its first frame */
-var lumiSource = document.querySelector('.lumi source');
-function showLumi() { lumiSource.srcset = paused ? '/lumi-still.avif' : '/lumi-loop.avif'; }
-window.addEventListener('load', showLumi);
+/* Lumi moves with the shark; her loop loads last, over a still of its first frame.
+   Out of sight she goes back to the still: a browser decodes every frame it missed when a loop comes back into view, and the page freezes. */
+var lumiSource = document.querySelector('.lumi source'), lumiInView = false;
+function showLumi() {
+  var file = paused || !lumiInView || document.hidden ? '/lumi-still.avif' : '/lumi-loop.avif?v=30';
+  if (lumiSource.getAttribute('srcset') !== file) lumiSource.srcset = file;
+}
+window.addEventListener('load', function () {
+  new IntersectionObserver(function (seen) { lumiInView = seen[seen.length - 1].isIntersecting; showLumi(); }).observe(document.querySelector('.lumi'));
+});
+document.addEventListener('visibilitychange', showLumi);
 function showPauseState() { pauseBtn.textContent = paused ? 'Play motion' : 'Pause motion'; }
 
 window.addEventListener('resize', function () {
