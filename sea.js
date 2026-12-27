@@ -438,6 +438,8 @@ function drawTideFrame(k) {
 
 /* the blur in the glass is the dearest thing on the page; a machine that stays under 50 pictures a second for a second goes without it */
 var framesTimed = 0, msTimed = 0;
+/* without a graphics card Chrome also blurs a tall scrolled card wrongly: part stays sharp, the rest shows mirrored stars */
+if (!document.createElement('canvas').getContext('webgl', { failIfMajorPerformanceCaveat: true })) document.body.classList.add('plainGlass');
 function watchSpeed(ms) {
   framesTimed++; msTimed += Math.min(ms, 100);
   if (framesTimed < 50) return;
