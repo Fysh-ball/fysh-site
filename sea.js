@@ -461,7 +461,7 @@ function loop(now) {
    Out of sight she goes back to the still: a browser decodes every frame it missed when a loop comes back into view, and the page freezes. */
 var lumiSource = document.querySelector('.lumi source'), lumiInView = false;
 function showLumi() {
-  var file = paused || !lumiInView || document.hidden ? '/lumi-still.avif' : '/lumi-loop.avif?v=30';
+  var file = paused || !lumiInView || document.hidden ? '/lumi-still.avif' : '/lumi-loop.avif?v=2';
   if (lumiSource.getAttribute('srcset') !== file) lumiSource.srcset = file;
 }
 window.addEventListener('load', function () {
