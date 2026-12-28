@@ -436,14 +436,15 @@ function drawTideFrame(k) {
   for (var i = ripples.length - 1; i >= 0; i--) { ripples[i].t += k; if (ripples[i].t > 90) ripples.splice(i, 1); }
 }
 
-/* the blur in the glass is the dearest thing on the page; a machine that stays under 50 pictures a second for a second goes without it */
-var framesTimed = 0, msTimed = 0;
+/* the blur in the glass is the dearest thing on the page; a machine under 50 pictures a second three times in a row goes without it, so one slow start does not count */
+var framesTimed = 0, msTimed = 0, slowRuns = 0;
 /* without a graphics card Chrome also blurs a tall scrolled card wrongly: part stays sharp, the rest shows mirrored stars */
 if (!document.createElement('canvas').getContext('webgl', { failIfMajorPerformanceCaveat: true })) document.body.classList.add('plainGlass');
 function watchSpeed(ms) {
   framesTimed++; msTimed += Math.min(ms, 100);
   if (framesTimed < 50) return;
-  if (msTimed / framesTimed > 20) document.body.classList.add('plainGlass');
+  slowRuns = msTimed / framesTimed > 20 ? slowRuns + 1 : 0;
+  if (slowRuns === 3) document.body.classList.add('plainGlass');
   framesTimed = 0; msTimed = 0;
 }
 var lastFrame = 0;
