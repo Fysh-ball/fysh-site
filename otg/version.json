@@ -1,8 +1,8 @@
 {
-  "versionCode": 30,
-  "versionName": "2.0.0",
-  "notes": "Instagram's real page with a new skin, and more offline",
-  "sha256": "9c5849d0bc105a7504d33301b5be517abf29dfc307f0903431dd2e1a79bf4c79",
+  "versionCode": 31,
+  "versionName": "2.0.1",
+  "notes": "New menu with grouped rows, icons and a Skin switch, and the On The Go name in script at the top",
+  "sha256": "5354a44b2e1d2014cd8fea99a20f35b87188bce2913ae5886cefd8815a443190",
   "apk": [
     "https://fysh.site/otg/on-the-go.apk"
   ]
